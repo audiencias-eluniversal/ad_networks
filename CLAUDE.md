@@ -29,6 +29,7 @@ Los formatos replican los de Make y Power BI depende de ellos: **no cambiarlos s
 | mgid | `MGID\DataMgid.json` | props `MGID_CLIENT_ID`, `MGID_TOKEN` |
 | meta | `Meta\DataMeta.json` | prop `META_PAGE_TOKEN` (token de la PÁGINA); `META_PAGE_ID` opcional. Insights `monetization_approximate_earnings`, total y por herramienta. No existe una métrica `video_earnings`. El acceso a datos del token vence ~2027-02-19 (renovarlo) |
 | momagic | `Momagic\DataMomagic.json` | props `MOMAGIC_USER`, `MOMAGIC_PASS`, `MOMAGIC_BASIC_AUTH`. Login con cookie `id`; lista JSON = `stats.data` |
+| nano | `Nano\DataNano.json` | panel dashboard.360playvid.info; props `NANO_EMAIL`, `NANO_PASSWORD`. Login → token Bearer → `/reportv2/` (dimensión `date`, métrica `supply_cost`). Se descarta la fila de totales (`date` null). Cuenta nueva (desde 2026-12-01): pocas filas al inicio. Probado OK en Python y Apps Script (2026-12-02) |
 | taboola | `Taboola\DataTaboola.json` | **desactivada** (ya no están con ellos): en Apps Script está en `FUENTES_INACTIVAS`, solo corre con `probar_taboola` |
 
 Convenciones de toda fuente: rango hoy−40 → ayer; si una consulta falla o no trae filas, **lanzar error y no

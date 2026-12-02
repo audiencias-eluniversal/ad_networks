@@ -19,6 +19,7 @@ La versión en **Python** (`adnet/`, `run.py`) es la referencia y sirve para pro
 | `mgid` | `MGID\DataMgid.json` |
 | `meta` | `Meta\DataMeta.json` |
 | `momagic` | `Momagic\DataMomagic.json` |
+| `nano` | `Nano\DataNano.json` |
 | ~~`taboola`~~ | desactivada |
 
 Rango de fechas: de hoy − 40 días hasta ayer. Si una fuente falla, no se escribe nada y la ejecución

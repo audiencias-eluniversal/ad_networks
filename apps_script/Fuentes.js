@@ -267,6 +267,34 @@ function fuenteMomagic(f) {
   guardar('Momagic', 'DataMomagic.json', JSON.stringify(filas, null, 2));
 }
 
+// --- Nano (dashboard.360playvid.info): login -> token Bearer -> reporte por día ----------------------
+const NANO_URL = 'https://dashboard.360playvid.info/api';
+
+function fuenteNano(f) {
+  const cab = { accept: 'application/json, text/plain, */*', origin: 'https://dashboard.360playvid.info' };
+  const login = pedir(NANO_URL + '/signin/', {
+    method: 'post', contentType: 'application/json',
+    headers: Object.assign({ referer: 'https://dashboard.360playvid.info/login' }, cab),
+    payload: JSON.stringify({ email: prop('NANO_EMAIL'), password: prop('NANO_PASSWORD') }),
+  });
+  const token = JSON.parse(login.getContentText()).token;
+  if (!token) throw new Error('Nano: el login no devolvió token (¿credenciales?)');
+
+  const r = pedir(NANO_URL + '/reportv2/', {
+    method: 'post', contentType: 'application/json',
+    headers: Object.assign({ authorization: 'Bearer ' + token, referer: 'https://dashboard.360playvid.info/custom-report' }, cab),
+    payload: JSON.stringify({
+      csv: false, dimensions: ['date'], endDate: f.ayer, filters: [], limit: '10000',
+      metricFilters: [], metrics: ['supply_cost'], order: 'date desc', skip: '0',
+      startDate: f.inicio, totals: true,
+    }),
+  });
+  // La respuesta es una lista; con "totals" trae una fila con date=null que se descarta.
+  const filas = JSON.parse(r.getContentText()).filter((x) => x.date);
+  if (!filas.length) throw new Error('Nano: la respuesta no trae filas con fecha: ' + r.getContentText().slice(0, 300));
+  guardar('Nano', 'DataNano.json', JSON.stringify(filas, null, 2));
+}
+
 // --- Taboola (DESACTIVADA: ya no está con nosotros por ahora) -------------------------------------
 // No corre en ejecutarTodo(). Se conserva para probar_taboola() y para reactivarla: moverla de
 // FUENTES_INACTIVAS a FUENTES.
@@ -298,6 +326,7 @@ const FUENTES = {
   mgid: fuenteMgid,
   meta: fuenteMeta,
   momagic: fuenteMomagic,
+  nano: fuenteNano,
   // taboola: fuenteTaboola,  // desactivada
   teads: fuenteTeads,
   membrana: fuenteMembrana,

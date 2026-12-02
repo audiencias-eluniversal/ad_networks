@@ -317,6 +317,34 @@ def momagic(f: Fechas) -> None:
     guardar("Momagic", "DataMomagic.json", json.dumps(filas, indent=2, ensure_ascii=False))
 
 
+# --- Ruta 11: Nano (dashboard.360playvid.info; login con token Bearer) -------------------------------
+NANO_URL = "https://dashboard.360playvid.info/api"
+
+
+def nano(f: Fechas) -> None:
+    s = http()
+    cab = {"accept": "application/json, text/plain, */*",
+           "origin": "https://dashboard.360playvid.info"}
+    r = pedir(s, "POST", f"{NANO_URL}/signin/",
+              headers={**cab, "referer": "https://dashboard.360playvid.info/login"},
+              json={"email": env("NANO_EMAIL"), "password": env("NANO_PASSWORD")})
+    token = r.json().get("token")
+    if not token:
+        raise RuntimeError("Nano: el login no devolvió token (¿credenciales?)")
+
+    r = pedir(s, "POST", f"{NANO_URL}/reportv2/",
+              headers={**cab, "authorization": f"Bearer {token}",
+                       "referer": "https://dashboard.360playvid.info/custom-report"},
+              json={"csv": False, "dimensions": ["date"], "endDate": f.ayer, "filters": [],
+                    "limit": "10000", "metricFilters": [], "metrics": ["supply_cost"],
+                    "order": "date desc", "skip": "0", "startDate": f.inicio, "totals": True})
+    # La respuesta es una lista; con "totals" trae una fila con date=null que se descarta.
+    filas = [x for x in r.json() if x.get("date")]
+    if not filas:
+        raise RuntimeError(f"Nano: la respuesta no trae filas con fecha: {r.text[:300]}")
+    guardar("Nano", "DataNano.json", json.dumps(filas, indent=2, ensure_ascii=False))
+
+
 FUENTES = {
     "trm": trm,
     "seedtag": seedtag,
@@ -329,4 +357,5 @@ FUENTES = {
     "mgid": mgid,
     "meta": meta,
     "momagic": momagic,
+    "nano": nano,
 }

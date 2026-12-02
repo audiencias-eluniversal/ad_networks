@@ -63,5 +63,6 @@ function probar_adkaora() { ejecutar_(['adkaora'], true); }
 function probar_refinery89() { ejecutar_(['refinery89'], true); }
 function probar_meta() { ejecutar_(['meta'], true); }
 function probar_momagic() { ejecutar_(['momagic'], true); }
+function probar_nano() { ejecutar_(['nano'], true); }
 function probar_mgid() { ejecutar_(['mgid'], true); }
 function probar_taboola() { ejecutar_(['taboola'], true); } // Taboola desactivada: solo prueba manual
