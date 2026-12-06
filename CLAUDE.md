@@ -47,6 +47,12 @@ Propiedades del script, nunca en el código ni en `.env.example`.
 
 ## Forma de trabajo con el usuario
 - Responder en español. Ir **paso a paso** y explicar antes de ejecutar.
+- **Sincronizar antes de trabajar (obligatorio):** el proyecto se edita desde más de un PC. Al iniciar una sesión y
+  **antes de editar cualquier archivo**, correr `git fetch` y `git status`; si `origin/main` tiene commits nuevos,
+  `git pull` y leer qué cambió. Antes de `clasp push`, confirmar que local = `origin/main` (el `clasp push --force`
+  sobrescribe Apps Script entero, así que subir un `Main.js` desactualizado borra lo que haya hecho otro PC). No
+  depender de que el usuario recuerde hacer el pull: lo hace Claude. Nunca `git reset --hard` ni descartar cambios
+  sin commitear sin confirmar. Terminada una tarea, commit y push de inmediato (lo no commiteado se pierde).
 - **Nunca escribir en el OneDrive real sin confirmar.**
 - Los pasos interactivos (login de clasp, de GitHub, correr funciones en el editor) los hace el usuario; los
   comandos con `!` corren en bash: usar `/` en las rutas.
@@ -66,6 +72,12 @@ Propiedades del script, nunca en el código ni en `.env.example`.
   push como el usuario de GitHub `audiencias-eluniversal` (config en `~/.gitconfig-trabajo`, credencial aparte
   de `nododigital`). Remoto `audiencias-eluniversal/ad_networks`, rama `main`.
 - **Modo de prueba (2026-11-24):** toda `probar_*` de `Main.js` escribe siempre en `Fuentes_Datos/Publicidad/Ad_Networks/_pruebas_apps_script` (`BASE_PRUEBAS` en `OneDrive.js`), sin importar `ONEDRIVE_BASE`; solo `ejecutarTodo` escribe en producción. `probar_trm` necesita ahí una copia de `TRM\EUR\data.xlsx`.
+
+- **Correo de seguimiento (solo Apps Script):** tras `ejecutarTodo` se envía un correo a la propiedad `CORREO_RESUMEN`
+  (si falta, no envía). Asunto `✅ Ad Networks OK – N/N` o `❌ Ad Networks: N errores – fuentes`; el cuerpo lista cada
+  fuente con ✔/✘. Cada fuente va en su propio try/catch: una falla no detiene a las demás. Las `probar_*` no envían
+  correo; `probar_resumen()` manda dos de ejemplo. **Al editar `Main.js`, conservar esto** (se perdió una vez por un
+  push desde otro PC sin sincronizar antes; ver "Sincronizar antes de trabajar").
 
 ## Pendientes
 1. Confirmar con el usuario: Make desactivado, notificación de fallas del activador en "Inmediatamente", y
