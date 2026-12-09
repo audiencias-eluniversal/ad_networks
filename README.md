@@ -20,7 +20,7 @@ La versión en **Python** (`adnet/`, `run.py`) es la referencia y sirve para pro
 | `meta` | `Meta\DataMeta.json` |
 | `momagic` | `Momagic\DataMomagic.json` |
 | `nano` | `Nano\DataNano.json` |
-| ~~`taboola`~~ | desactivada |
+| `taboola` | `Taboola\DataTaboola.json` |
 
 Rango de fechas: de hoy − 40 días hasta ayer. Si una fuente falla, no se escribe nada y la ejecución
 termina con error (en Apps Script, Google envía el aviso por correo).

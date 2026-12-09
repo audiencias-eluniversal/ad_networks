@@ -188,22 +188,23 @@ def refinery89(f: Fechas) -> None:
     guardar("Refinery89", "Refinery89_Data.csv", r.content)
 
 
-# --- Ruta 7: Taboola (DESACTIVADA: Taboola ya no está con nosotros por ahora) ----------------------
-# Para reactivarla: descomentar esta función y su línea en FUENTES.
-# def taboola(f: Fechas) -> None:
-#     s = http()
-#     tok = pedir(s, "POST", "https://backstage.taboola.com/backstage/oauth/token", data={
-#         "client_id": env("TABOOLA_CLIENT_ID"),
-#         "client_secret": env("TABOOLA_CLIENT_SECRET"),
-#         "grant_type": "client_credentials",
-#     })
-#     cuenta = env("TABOOLA_CUENTA", "gnm-eluniversal")
-#     data = pedir(s, "GET",
-#                  f"https://backstage.taboola.com/backstage/api/1.0/{cuenta}/reports/revenue-summary/dimensions/day",
-#                  headers={"Authorization": f"Bearer {tok.json()['access_token']}"},
-#                  params={"start_date": f.inicio, "end_date": f.ayer})
-#     guardar("Taboola", "DataTaboola.json",
-#             f'{{\n  "token_response": {tok.text.strip()},\n  "data_response": {data.text.strip()}\n}}')
+# --- Ruta 7: Taboola (backstage.taboola.com; cuenta nueva desde dic-2026) -------------------------
+def taboola(f: Fechas) -> None:
+    s = http()
+    tok = pedir(s, "POST", "https://backstage.taboola.com/backstage/oauth/token", data={
+        "client_id": env("TABOOLA_CLIENT_ID"),
+        "client_secret": env("TABOOLA_CLIENT_SECRET"),
+        "grant_type": "client_credentials",
+    })
+    cuenta = env("TABOOLA_CUENTA")
+    data = pedir(s, "GET",
+                 f"https://backstage.taboola.com/backstage/api/1.0/{cuenta}/reports/revenue-summary/dimensions/day",
+                 headers={"Authorization": f"Bearer {tok.json()['access_token']}"},
+                 params={"start_date": f.inicio, "end_date": f.ayer})
+    if not data.json().get("results"):
+        raise RuntimeError(f"Taboola: la respuesta no trae filas en results: {data.text[:300]}")
+    guardar("Taboola", "DataTaboola.json",
+            f'{{\n  "token_response": {tok.text.strip()},\n  "data_response": {data.text.strip()}\n}}')
 
 
 # --- Ruta 8: MGID ---------------------------------------------------------------------------------
@@ -353,7 +354,7 @@ FUENTES = {
     "adx": adx,
     "adkaora": adkaora,
     "refinery89": refinery89,
-    # "taboola": taboola,  # desactivada
+    "taboola": taboola,
     "mgid": mgid,
     "meta": meta,
     "momagic": momagic,

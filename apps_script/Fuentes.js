@@ -295,9 +295,7 @@ function fuenteNano(f) {
   guardar('Nano', 'DataNano.json', JSON.stringify(filas, null, 2));
 }
 
-// --- Taboola (DESACTIVADA: ya no está con nosotros por ahora) -------------------------------------
-// No corre en ejecutarTodo(). Se conserva para probar_taboola() y para reactivarla: moverla de
-// FUENTES_INACTIVAS a FUENTES.
+// --- Taboola (backstage.taboola.com; cuenta nueva desde dic-2026) ---------------------------------
 function fuenteTaboola(f) {
   const tok = pedir('https://backstage.taboola.com/backstage/oauth/token', {
     method: 'post',
@@ -307,10 +305,13 @@ function fuenteTaboola(f) {
       grant_type: 'client_credentials',
     },
   });
-  const cuenta = prop('TABOOLA_CUENTA', 'gnm-eluniversal');
+  const cuenta = prop('TABOOLA_CUENTA');
   const data = pedir('https://backstage.taboola.com/backstage/api/1.0/' + cuenta +
     '/reports/revenue-summary/dimensions/day?' + qs([['start_date', f.inicio], ['end_date', f.ayer]]),
     { headers: { Authorization: 'Bearer ' + JSON.parse(tok.getContentText()).access_token } });
+  if (!(JSON.parse(data.getContentText()).results || []).length) {
+    throw new Error('Taboola: la respuesta no trae filas en results: ' + data.getContentText().slice(0, 300));
+  }
   guardar('Taboola', 'DataTaboola.json',
     '{\n  "token_response": ' + tok.getContentText().trim() + ',\n  "data_response": ' + data.getContentText().trim() + '\n}');
 }
@@ -327,12 +328,10 @@ const FUENTES = {
   meta: fuenteMeta,
   momagic: fuenteMomagic,
   nano: fuenteNano,
-  // taboola: fuenteTaboola,  // desactivada
+  taboola: fuenteTaboola,
   teads: fuenteTeads,
   membrana: fuenteMembrana,
 };
 
 // Fuentes que no corren a diario pero se pueden probar a mano con su función probar_*.
-const FUENTES_INACTIVAS = {
-  taboola: fuenteTaboola,
-};
+const FUENTES_INACTIVAS = {};
